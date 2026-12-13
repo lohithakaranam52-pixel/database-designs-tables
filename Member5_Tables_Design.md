@@ -11,7 +11,7 @@ Stores all files uploaded by users, linked to projects.
 | project_id | BIGINT | Optional | FK → Projects.id |
 | file_name | VARCHAR(255) | Required | NOT NULL |
 | file_path | TEXT | Required | NOT NULL |
-| file_type | VARCHAR(50) | Optional | — |
+| file_type | VARCHAR(255) | Optional | — |
 | uploaded_at | TIMESTAMP | Required | DEFAULT NOW() |
 
 ### Primary Key
@@ -38,6 +38,7 @@ Stores ratings and comments left by users for projects.
 
 ### Primary Key
 - `id` — auto-incrementing unique identifier for each review.
+- `UNIQUE (project_id, user_id)` — one review per user per project.
 
 ### Foreign Keys
 - `reviews.project_id → Projects.id` — ON DELETE CASCADE
@@ -54,7 +55,7 @@ Stores in-app notifications sent to users.
 | id | BIGSERIAL | Required | Primary Key |
 | user_id | BIGINT | Required | FK → Users.user_id |
 | message | TEXT | Required | NOT NULL |
-| is_read | BOOLEAN | Optional | DEFAULT FALSE |
+| is_read | BOOLEAN | Required | NOT NULL, DEFAULT FALSE |
 | created_at | TIMESTAMP | Required | DEFAULT NOW() |
 
 ### Primary Key
@@ -90,7 +91,7 @@ CREATE TABLE files (
     project_id   BIGINT       REFERENCES projects(id) ON DELETE CASCADE,
     file_name    VARCHAR(255) NOT NULL,
     file_path    TEXT         NOT NULL,
-    file_type    VARCHAR(50),
+    file_type    VARCHAR(255),
     uploaded_at  TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
@@ -100,14 +101,21 @@ CREATE TABLE reviews (
     user_id      BIGINT    NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     rating       INTEGER   NOT NULL CHECK (rating BETWEEN 1 AND 5),
     comment      TEXT,
-    created_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (project_id, user_id)
 );
 
 CREATE TABLE notifications (
     id           BIGSERIAL PRIMARY KEY,
     user_id      BIGINT    NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     message      TEXT      NOT NULL,
-    is_read      BOOLEAN   DEFAULT FALSE,
+    is_read      BOOLEAN   NOT NULL DEFAULT FALSE,
     created_at   TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+-- Indexes on foreign keys
+CREATE INDEX ON files (user_id);
+CREATE INDEX ON files (project_id);
+CREATE INDEX ON reviews (user_id);
+CREATE INDEX ON notifications (user_id);
 ```
