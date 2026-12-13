@@ -37,10 +37,15 @@ Stores ratings and comments left by users for projects.
 | created_at | TIMESTAMP | Required | DEFAULT NOW() |
 
 ### Primary Key
+
 - `id` — auto-incrementing unique identifier for each review.
+  
+### Other Constraints
+
 - `UNIQUE (project_id, user_id)` — one review per user per project.
 
 ### Foreign Keys
+
 - `reviews.project_id → Projects.id` — ON DELETE CASCADE
 - `reviews.user_id → Users.user_id` — ON DELETE CASCADE
 
